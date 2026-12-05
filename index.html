@@ -2011,7 +2011,7 @@
           </div>
           <h3 class="hotel-name">APA 飯店 - 札幌薄野站前</h3>
           <p class="hotel-desc">位於札幌薄野鬧區，步行可達狸小路商店街、蟹座與拉麵橫丁，往返大通與札幌站交通便利。</p>
-          <div class="hotel-tip">第 5 天 10:00 10 人座海獅包車至飯店門口接駁出發；第 7 天 08:00 退房前往機場。</div>
+          <div class="hotel-tip">第 5 天 08:30 出門參拜札幌諏訪神社，10:00 直接於神社由 10 人座海獅包車接駁出發；第 7 天 08:00 退房前往機場。</div>
         </article>
       </div>
     </section>
@@ -2230,9 +2230,9 @@
   <script>
     /* ===== Storage Keys ===== */
     const STORAGE_KEYS = {
-      itinerary: 'hokkaido2026_itinerary_v3',
+      itinerary: 'hokkaido2026_itinerary_v4',
       flights: 'hokkaido2026_flights_v3',
-      checklists: 'hokkaido2026_checklists_v3',
+      checklists: 'hokkaido2026_checklists_v4',
       expenses: 'hokkaido2026_expenses_v1',
       fxRate: 'hokkaido2026_fx_v1'
     };
@@ -2344,11 +2344,10 @@
         date: '12/17',
         week: '週四',
         theme: '美瑛・富良野 10 人座包車一日遊',
-        dayNote: '改搭 10 人座海獅（Hiace）包車！早上 08:48 參拜札幌諏訪神社後，請務必於 10:00 前返回飯店門口接駁出發。',
+        dayNote: '改搭 10 人座海獅（Hiace）包車！早上 08:48 參拜札幌諏訪神社後，10:00 直接於札幌諏訪神社接駁出發前往美瑛與富良野。',
         stops: [
           { time: '08:00', stay: '08:30 離開', name: 'APA 飯店 - 札幌薄野站前', transportType: 'train', transportLabel: '大眾運輸 18 分', note: '吃完飯店早餐後提早出門參拜。', must: false },
-          { time: '08:48', stay: '停留 45 分', name: '札幌諏訪神社', transportType: 'train', transportLabel: '返回飯店接駁', note: '具有鳥居等傳統元素的神社，販售人氣銀喉長尾山雀護身符；參拜完準時回飯店門口集合。', must: false },
-          { time: '10:00', stay: '10:00 出發', name: 'APA 飯店 - 札幌薄野站前（包車出發）', transportType: 'car', transportLabel: '專車 70 分', note: '10 人座海獅（Hiace）至飯店門口接駁，經道央自動車道北上。', must: false },
+          { time: '08:48', stay: '10:00 包車出發', name: '札幌諏訪神社', transportType: 'car', transportLabel: '專車 70 分', note: '具有鳥居等傳統元素的神社，販售人氣銀喉長尾山雀護身符；10:00 直接由 10 人座海獅（Hiace）於神社接駁出發，經道央自動車道北上。', must: false },
           { time: '11:10', stay: '停留 25 分', name: '砂川 Highway Oasis 館', transportType: 'car', transportLabel: '專車 65 分', note: '高速公路休息站如廁、活動筋骨，採買北菓樓泡芙或北海道鮮乳霜淇淋；下交流道接一般雪地道路進美瑛町。', must: false },
           { time: '12:40', stay: '停留 95 分', name: '美瑛町市區（午餐 + 散策）', transportType: 'car', transportLabel: '專車 15 分', note: '約 60 分鐘享用午餐（推薦車站周邊 Daimaru、道之驛「丘之藏」或純平）；剩餘 35 分鐘步行逛美瑛選果、丘之藏軟石倉庫土產店與石造美瑛車站。', must: true },
           { time: '14:30', stay: '停留 65 分', name: '四季彩之丘', transportType: 'car', transportLabel: '專車 25 分', note: '把握 16:00 日落前斜陽拍廣闊雪原丘陵、體驗雪上摩托車或雪上香蕉船，並參觀室內羊駝牧場與吃現炸馬鈴薯可樂餅。', must: true },
@@ -2396,7 +2395,7 @@
         { id: 't1', group: '餐廳與交通預約確認', text: '確認 Day 2 成吉思汗大黑屋 函館五稜郭店（17:44）預約／候位', done: false },
         { id: 't2', group: '餐廳與交通預約確認', text: '確認 Day 4 洞爺乃之風 10:00 往札幌接駁巴士預約', done: true },
         { id: 't3', group: '餐廳與交通預約確認', text: '確認 Day 4 蟹座 20:15 預約（13,000 日幣/人）', done: true },
-        { id: 't4', group: '餐廳與交通預約確認', text: '確認 Day 5 10 人座海獅包車（10:00 飯店門口接駁）與司機聯絡方式', done: false },
+        { id: 't4', group: '餐廳與交通預約確認', text: '確認 Day 5 10 人座海獅包車（10:00 札幌諏訪神社接駁）與司機聯絡方式', done: false },
         { id: 't5', group: '票券與網路', text: '購買日本上網 eSIM 或漫遊方案', done: false },
         { id: 't6', group: '票券與網路', text: '確認 JR 函館→洞爺車票與 IC 卡儲值', done: false }
       ],
