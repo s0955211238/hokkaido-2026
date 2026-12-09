@@ -34,7 +34,7 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--nav-h) + 18px);
+      scroll-padding-top: 16px;
       background-color: var(--bg);
       color: var(--ink);
       font-family: 'Huninn', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -45,8 +45,8 @@
       background-color: var(--bg);
       color: var(--ink);
       line-height: 1.6;
-      padding-top: var(--nav-h);
-      padding-bottom: 64px;
+      padding-top: 0;
+      padding-bottom: calc(var(--nav-h) + 34px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
     }
 
@@ -59,20 +59,20 @@
       cursor: pointer;
     }
 
-    /* ===== Top Fixed Navigation ===== */
+    /* ===== Bottom Fixed Navigation ===== */
     .top-nav {
       position: fixed;
-      top: 0;
+      bottom: 0;
       left: 0;
       right: 0;
-      height: var(--nav-h);
+      min-height: var(--nav-h);
       background-color: var(--bg);
-      border-bottom: var(--border);
+      border-top: var(--border);
       z-index: 100;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 10px;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
     }
 
     .top-nav-inner {
@@ -790,6 +790,8 @@
     }
 
     .stop-card {
+      position: relative;
+      overflow: hidden;
       background-color: var(--paper);
       border: var(--border);
       border-radius: 22px;
@@ -799,6 +801,29 @@
 
     .stop-card.must-go {
       background-color: #FFF7F5;
+    }
+
+    .stop-watermark {
+      position: absolute;
+      right: 4px;
+      top: 6px;
+      width: 112px;
+      height: 112px;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+      transform: rotate(6deg);
+    }
+
+    .stop-watermark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stop-card-inner {
+      position: relative;
+      z-index: 1;
     }
 
     .stop-top {
@@ -3073,6 +3098,74 @@
       return STOP_HOURS[clean] || null;
     }
 
+    /* ===== Stop Card Representative Watermark SVGs ===== */
+    const WATERMARK_SVGS = {
+      plane: '<svg viewBox="0 0 80 80" fill="none"><path d="M10 46L35 37L29 14L38 11L50 32L66 26C71 24.5 74 27.5 74 30.5C74 33.5 71 36.5 66 38L50 44L41 67L32 70L35 47L16 53L11 61L5 58L10 46Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/></svg>',
+      train: '<svg viewBox="0 0 80 80" fill="none"><rect x="18" y="12" width="44" height="46" rx="12" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><rect x="25" y="20" width="30" height="16" rx="4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.6"/><circle cx="29" cy="46" r="3.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.4"/><circle cx="51" cy="46" r="3.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.4"/><path d="M26 58L18 70M54 58L62 70M22 65H58" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>',
+      hotel: '<svg viewBox="0 0 80 80" fill="none"><path d="M28 22C28 16 33 16 33 10M40 22C40 16 45 16 45 10M52 22C52 16 57 16 57 10" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><rect x="14" y="30" width="52" height="38" rx="8" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><rect x="22" y="39" width="10" height="10" rx="2" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4"/><rect x="48" y="39" width="10" height="10" rx="2" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4"/><rect x="34" y="48" width="12" height="20" rx="3" fill="#F2A497" stroke="#3E3A39" stroke-width="2.6"/></svg>',
+      curry: '<svg viewBox="0 0 80 80" fill="none"><path d="M26 24C26 19 30 19 30 14M40 22C40 17 44 17 44 12M54 24C54 19 58 19 58 14" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="40" cy="40" rx="28" ry="10" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M12 40C12 58 24 68 40 68C56 68 68 58 68 40" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><circle cx="31" cy="39" r="4.5" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2.2"/><ellipse cx="47" cy="39" rx="7" ry="4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.2"/></svg>',
+      warehouse: '<svg viewBox="0 0 80 80" fill="none"><path d="M10 38L40 16L70 38H10Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="15" y="38" width="50" height="30" rx="4" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><rect x="23" y="46" width="10" height="11" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.4"/><rect x="35" y="46" width="10" height="11" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.4"/><rect x="47" y="46" width="10" height="11" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.4"/></svg>',
+      burger: '<svg viewBox="0 0 80 80" fill="none"><path d="M16 36C16 22 27 16 40 16C53 16 64 22 64 36H16Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M13 42C19 38 25 46 31 42C37 38 43 46 49 42C55 38 61 46 67 42" stroke="#B9DAA5" stroke-width="5" stroke-linecap="round"/><rect x="15" y="46" width="50" height="9" rx="4.5" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/><path d="M16 55H64V59C64 64 60 67 54 67H26C20 67 16 64 16 59V55Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/></svg>',
+      ropeway: '<svg viewBox="0 0 80 80" fill="none"><line x1="8" y1="22" x2="72" y2="12" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="17" x2="40" y2="30" stroke="#3E3A39" stroke-width="3"/><rect x="20" y="30" width="40" height="28" rx="8" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><rect x="26" y="36" width="11" height="11" rx="2" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4"/><rect x="43" y="36" width="11" height="11" rx="2" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4"/><path d="M18 68L22 62L26 68M56 66L60 60L64 66" stroke="#F6D27A" stroke-width="3" stroke-linecap="round"/></svg>',
+      ramen: '<svg viewBox="0 0 80 80" fill="none"><line x1="28" y1="14" x2="64" y2="24" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="22" x2="62" y2="30" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><path d="M12 38H68C68 56 56 68 40 68C24 68 12 56 12 38Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><circle cx="28" cy="35" r="7" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.5"/><path d="M26 35C26 33 30 33 30 35C30 37 27 37 27 36" stroke="#F2A497" stroke-width="2" stroke-linecap="round"/><rect x="28" y="68" width="24" height="5" rx="2" fill="#3E3A39"/></svg>',
+      slope: '<svg viewBox="0 0 80 80" fill="none"><path d="M8 66L34 26H46L72 66H8Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><line x1="40" y1="28" x2="40" y2="66" stroke="#FFFCF6" stroke-width="3" stroke-dasharray="6 5"/><path d="M8 26H72" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/><circle cx="22" cy="18" r="5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.4"/></svg>',
+      crepe: '<svg viewBox="0 0 80 80" fill="none"><path d="M22 32L40 72L58 32Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M20 32C20 22 29 16 40 16C51 16 60 22 60 32Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="24" r="5" fill="#F2A497" stroke="#3E3A39" stroke-width="2.4"/><circle cx="46" cy="22" r="5" fill="#F2A497" stroke="#3E3A39" stroke-width="2.4"/></svg>',
+      sushi: '<svg viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="54" rx="30" ry="12" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><rect x="20" y="34" width="40" height="18" rx="9" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><path d="M18 38C22 26 58 26 62 38C58 43 22 43 18 38Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="35" y="29" width="10" height="23" fill="#3E3A39"/></svg>',
+      sport: '<svg viewBox="0 0 80 80" fill="none"><path d="M24 18H44V42L60 48C64 50 66 54 66 58V62H18V22C18 19.8 20.8 18 24 18Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M18 58H66V64H18V58Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8"/><path d="M36 28H44M36 35H44" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      cake: '<svg viewBox="0 0 80 80" fill="none"><rect x="16" y="32" width="48" height="32" rx="8" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><line x1="16" y1="45" x2="64" y2="45" stroke="#3E3A39" stroke-width="3"/><line x1="16" y1="53" x2="64" y2="53" stroke="#3E3A39" stroke-width="3"/><circle cx="40" cy="24" r="8" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/></svg>',
+      starfort: '<svg viewBox="0 0 80 80" fill="none"><path d="M40 10L49 29L70 31L54 45L59 66L40 55L21 66L26 45L10 31L31 29L40 10Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M40 22L45 34L58 35L48 44L51 56L40 49L29 56L32 44L22 35L35 34L40 22Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+      bbq: '<svg viewBox="0 0 80 80" fill="none"><path d="M14 52C14 34 26 24 40 24C54 24 66 34 66 52H14Z" fill="#3E3A39" stroke="#3E3A39" stroke-width="3"/><path d="M24 44C28 36 34 36 38 42M42 40C46 34 54 36 56 44" stroke="#F2A497" stroke-width="4" stroke-linecap="round"/><rect x="10" y="52" width="60" height="8" rx="4" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M28 18V12M40 16V10M52 18V12" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/></svg>',
+      scallop: '<svg viewBox="0 0 80 80" fill="none"><path d="M40 64C22 64 12 48 14 32C16 22 27 16 40 16C53 16 64 22 66 32C68 48 58 64 40 64Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M40 62V20M40 62L24 24M40 62L56 24" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="60" width="24" height="8" rx="3" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.8"/></svg>',
+      ship: '<svg viewBox="0 0 80 80" fill="none"><rect x="26" y="20" width="28" height="20" rx="4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><path d="M12 42H68L60 60H20L12 42Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M10 66C18 62 24 70 32 66C40 62 46 70 54 66C62 62 66 68 70 66" stroke="#A8D3E6" stroke-width="4" stroke-linecap="round"/></svg>',
+      tunnel: '<svg viewBox="0 0 80 80" fill="none"><path d="M14 66V38C14 23 26 14 40 14C54 14 66 23 66 38V66" stroke="#3E3A39" stroke-width="3.2" stroke-linecap="round"/><path d="M24 66V40C24 30 31 24 40 24C49 24 56 30 56 40V66" stroke="#A8D3E6" stroke-width="3" stroke-dasharray="5 5"/><circle cx="40" cy="14" r="4" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><circle cx="20" cy="24" r="3.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/><circle cx="60" cy="24" r="3.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/></svg>',
+      shrine: '<svg viewBox="0 0 80 80" fill="none"><path d="M10 22C24 27 56 27 70 22V29C56 33 24 33 10 29V22Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="37" width="48" height="6" rx="2" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/><rect x="23" y="29" width="7" height="39" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/><rect x="50" y="29" width="7" height="39" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/></svg>',
+      crab: '<svg viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="46" rx="20" ry="15" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><path d="M22 38C12 30 10 20 18 16C24 14 27 20 24 26M58 38C68 30 70 20 62 16C56 14 53 20 56 26" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><path d="M20 48L10 54M22 54L12 62M60 48L70 54M58 54L68 62" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="30" r="2.8" fill="#3E3A39"/><circle cx="47" cy="30" r="2.8" fill="#3E3A39"/></svg>',
+      shop: '<svg viewBox="0 0 80 80" fill="none"><path d="M28 28V22C28 16 33 12 40 12C47 12 52 16 52 22V28" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><rect x="18" y="28" width="44" height="40" rx="8" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><circle cx="32" cy="40" r="3" fill="#3E3A39"/><circle cx="48" cy="40" r="3" fill="#3E3A39"/></svg>',
+      hill: '<svg viewBox="0 0 80 80" fill="none"><path d="M8 64C22 44 40 42 54 52C62 58 68 54 74 48V68H8V64Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><path d="M40 46L52 20L64 46H40Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="24" r="7" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.6"/></svg>',
+      waterfall: '<svg viewBox="0 0 80 80" fill="none"><path d="M12 24H68" stroke="#3E3A39" stroke-width="3.5" stroke-linecap="round"/><path d="M24 24V58M34 24V60M46 24V60M56 24V58" stroke="#A8D3E6" stroke-width="4.5" stroke-linecap="round"/><path d="M12 64C22 60 30 68 40 64C50 60 58 68 68 64" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>',
+      pond: '<svg viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="56" rx="28" ry="12" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><path d="M28 52V20M28 32L20 26M28 38L35 32M48 54V16M48 30L56 24M48 36L41 30" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>',
+      cabin: '<svg viewBox="0 0 80 80" fill="none"><path d="M12 42L40 16L68 42H12Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="42" width="40" height="26" rx="4" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><rect x="33" y="50" width="14" height="18" rx="3" fill="#F2A497" stroke="#3E3A39" stroke-width="2.6"/></svg>',
+      penguin: '<svg viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="44" rx="20" ry="26" fill="#3E3A39" stroke="#3E3A39" stroke-width="3"/><ellipse cx="40" cy="48" rx="13" ry="18" fill="#FFFCF6"/><circle cx="34" cy="30" r="2.5" fill="#FFFCF6"/><circle cx="46" cy="30" r="2.5" fill="#FFFCF6"/><path d="M36 34L40 39L44 34Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+      soba: '<svg viewBox="0 0 80 80" fill="none"><rect x="14" y="34" width="52" height="30" rx="6" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M22 44C30 40 38 48 46 44C52 41 56 44 58 44M22 52C30 48 38 56 46 52C52 49 56 52 58 52" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/><line x1="22" y1="22" x2="60" y2="16" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>',
+      canal: '<svg viewBox="0 0 80 80" fill="none"><rect x="12" y="26" width="22" height="24" rx="3" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/><path d="M10 54C26 48 54 48 70 54V66H10V54Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><line x1="56" y1="22" x2="56" y2="50" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="18" r="6" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.6"/></svg>',
+      beef: '<svg viewBox="0 0 80 80" fill="none"><rect x="12" y="24" width="56" height="36" rx="10" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><ellipse cx="32" cy="42" rx="12" ry="8" fill="#F2A497" stroke="#3E3A39" stroke-width="2.6"/><circle cx="54" cy="42" r="9" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.6"/></svg>',
+      yakitori: '<svg viewBox="0 0 80 80" fill="none"><line x1="16" y1="64" x2="52" y2="18" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="68" x2="66" y2="22" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="30" r="6" fill="#F2A497" stroke="#3E3A39" stroke-width="2.5"/><circle cx="33" cy="42" r="6" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/><circle cx="56" cy="34" r="6" fill="#F2A497" stroke="#3E3A39" stroke-width="2.5"/><circle cx="47" cy="46" r="6" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2.5"/></svg>'
+    };
+
+    function getStopWatermarkSvg(name) {
+      const n = String(name || '');
+      if (/機場/.test(n)) return WATERMARK_SVGS.plane;
+      if (/車站|火車站|小樽站/.test(n)) return WATERMARK_SVGS.train;
+      if (/飯店|乃之風/.test(n)) return WATERMARK_SVGS.hotel;
+      if (/Soup Curry|湯咖哩|GARAKU/.test(n)) return WATERMARK_SVGS.curry;
+      if (/金森紅磚/.test(n)) return WATERMARK_SVGS.warehouse;
+      if (/小丑漢堡/.test(n)) return WATERMARK_SVGS.burger;
+      if (/函館山/.test(n)) return WATERMARK_SVGS.ropeway;
+      if (/拉麵|津津軒|弟子屈/.test(n)) return WATERMARK_SVGS.ramen;
+      if (/八幡坂/.test(n)) return WATERMARK_SVGS.slope;
+      if (/Angelique/.test(n)) return WATERMARK_SVGS.crepe;
+      if (/壽司|根室花丸/.test(n)) return WATERMARK_SVGS.sushi;
+      if (/Sports Depo/.test(n)) return WATERMARK_SVGS.sport;
+      if (/六花亭/.test(n)) return WATERMARK_SVGS.cake;
+      if (/五稜郭/.test(n)) return WATERMARK_SVGS.starfort;
+      if (/成吉思汗|大黑屋|羊羊亭/.test(n)) return WATERMARK_SVGS.bbq;
+      if (/仙堂庵/.test(n)) return WATERMARK_SVGS.scallop;
+      if (/汽船/.test(n)) return WATERMARK_SVGS.ship;
+      if (/Illumination|大通公園/.test(n)) return WATERMARK_SVGS.tunnel;
+      if (/神宮|神社/.test(n)) return WATERMARK_SVGS.shrine;
+      if (/蟹座/.test(n)) return WATERMARK_SVGS.crab;
+      if (/四季彩|Christmas/.test(n)) return WATERMARK_SVGS.hill;
+      if (/白鬚瀑布/.test(n)) return WATERMARK_SVGS.waterfall;
+      if (/青池/.test(n)) return WATERMARK_SVGS.pond;
+      if (/森林精靈/.test(n)) return WATERMARK_SVGS.cabin;
+      if (/水族館/.test(n)) return WATERMARK_SVGS.penguin;
+      if (/蕎麥|籔半/.test(n)) return WATERMARK_SVGS.soba;
+      if (/小樽運河/.test(n)) return WATERMARK_SVGS.canal;
+      if (/牛舌|利久/.test(n)) return WATERMARK_SVGS.beef;
+      if (/串鳥/.test(n)) return WATERMARK_SVGS.yakitori;
+      return WATERMARK_SVGS.shop;
+    }
+
     function isExcludedFromTips(name) {
       return /機場|車站|火車站|小樽站|飯店|巴士停車場|乘降場所/.test(String(name || ''));
     }
@@ -3203,10 +3296,13 @@
         const hasTips = Boolean(getStopTips(s.name));
         const hoursInfo = getStopHours(s.name);
         const isClosedToday = Boolean(hoursInfo && Array.isArray(hoursInfo.closedWeeks) && hoursInfo.closedWeeks.includes(dayData.week));
+        const watermarkSvg = getStopWatermarkSvg(s.name);
         return `
         <div class="timeline-item ${s.must ? 'must-go' : ''}">
           <span class="timeline-dot" aria-hidden="true"></span>
           <article class="stop-card ${s.must ? 'must-go' : ''}">
+            <div class="stop-watermark" aria-hidden="true">${watermarkSvg}</div>
+            <div class="stop-card-inner">
             <div class="stop-top">
               <div class="stop-time-group">
                 <span class="stop-time">${escapeHtml(s.time)}</span>
@@ -3257,6 +3353,7 @@
                   </button>
                 ` : ''}
               </div>
+            </div>
             </div>
           </article>
         </div>
